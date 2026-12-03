@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Révision FPA — Pistolet semi-automatique</title>
+  <style>
+    :root {
+      --primary: #1a4b9c;
+      --primary-dark: #133775;
+      --primary-light: #e8f0fe;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ffffff;
+      padding: 1.5rem 1rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .header-kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 820px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e5e7eb;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      margin-bottom: 0.35rem;
+      color: #111827;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 0.65rem;
+      margin-top: 1.25rem;
+      display: block;
+    }
+
+    .section-label:first-of-type {
+      margin-top: 0;
+    }
+
+    .identity-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .identity-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: #374151;
+    }
+
+    .field input, select {
+      width: 100%;
+      padding: 0.68rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 75, 156, 0.15);
+    }
+
+    .error-banner {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid #fecaca;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 560px) {
+      .mode-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #fff;
+      text-align: left;
+    }
+
+    .mode-card:hover {
+      border-color: #93c5fd;
+    }
+
+    .mode-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .mode-card strong {
+      display: block;
+      font-size: 1rem;
+      color: #111827;
+      margin-bottom: 0.2rem;
+    }
+
+    .mode-card span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 1rem;
+      font-size: 0.92rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.4rem;
+      border-radius: 9px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+      margin-top: 1.5rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    /* Quiz screen */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .question-text {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: #111827;
+      margin-bottom: 1.15rem;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.96rem;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f8fafc;
+    }
+
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .choice-btn.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+    }
+
+    .choice-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+
+    .choice-letter {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: #f3f4f6;
+      color: #374151;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .choice-btn.selected .choice-letter {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .choice-btn.correct .choice-letter {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .choice-btn.wrong .choice-letter {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .explanation-box {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 9px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      font-size: 0.92rem;
+    }
+
+    .explanation-box.visible {
+      display: block;
+    }
+
+    .quiz-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    .quiz-actions .btn-primary {
+      margin-top: 0;
+      width: auto;
+      min-width: 170px;
+    }
+
+    /* Result screen */
+    .score-hero {
+      text-align: center;
+      padding: 1.25rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 1.25rem;
+    }
+
+    .score-big {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .score-sub {
+      color: var(--muted);
+      margin-top: 0.35rem;
+      font-size: 0.95rem;
+    }
+
+    .sync-status {
+      margin-top: 0.85rem;
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: inline-block;
+    }
+
+    .sync-status.ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .sync-status.pending {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .sync-status.err {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-top: 1.25rem;
+    }
+
+    .review-item {
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid var(--danger);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      background: #fff;
+      font-size: 0.92rem;
+    }
+
+    .review-item.ok {
+      border-left-color: var(--success);
+    }
+
+    .review-item .q {
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .review-item .ans {
+      margin-bottom: 0.25rem;
+    }
+
+    .review-item .exp {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 0.35rem;
+    }
+
+    footer {
+      margin-top: 2rem;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-top: 1px solid #e5e7eb;
+      background: #ffffff;
+    }
+
+    footer strong {
+      color: #374151;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="header-kicker">Police Municipale</div>
+      <h1>Révision FPA — Pistolet semi-automatique</h1>
+    </div>
+  </header>
+
+  <main>
+    <!-- ÉCRAN D'ACCUEIL -->
+    <section id="home" class="screen active">
+      <div class="card">
+        <h2>Préparation à l'évaluation</h2>
+        <p class="subtitle">42 questions couvrant la sécurité, les manipulations, le fonctionnement, les munitions et la réglementation.</p>
+
+        <span class="section-label">1. Identification du stagiaire</span>
+        <div class="identity-grid">
+          <div class="field">
+            <label for="inputNom">Nom</label>
+            <input type="text" id="inputNom" placeholder="Ex. DUPONT" autocomplete="family-name" />
+          </div>
+          <div class="field">
+            <label for="inputPrenom">Prénom</label>
+            <input type="text" id="inputPrenom" placeholder="Ex. Jean" autocomplete="given-name" />
+          </div>
+          <div class="field">
+            <label for="inputCode">Code d'accès</label>
+            <input type="text" id="inputCode" placeholder="Code donné par le formateur" autocomplete="off" />
+          </div>
+        </div>
+        <div id="identityError" class="error-banner"></div>
+
+        <span class="section-label">2. Mode de travail</span>
+        <div class="mode-grid">
+          <button type="button" class="mode-card selected" data-mode="training" id="modeTraining">
+            <strong>Entraînement</strong>
+            <span>Correction et explication immédiates après chaque question.</span>
+          </button>
+          <button type="button" class="mode-card" data-mode="exam" id="modeExam">
+            <strong>Examen blanc</strong>
+            <span>Enchaînement sans correction, note sur 20 et bilan à la fin.</span>
+          </button>
+        </div>
+
+        <span class="section-label">3. Série de questions</span>
+        <select id="themeSelect">
+          <option value="all">Toutes les questions (42 questions)</option>
+          <option value="Sécurité et manipulations">Thème 1 — Sécurité et manipulations (11 questions)</option>
+          <option value="Fonctionnement et nomenclature">Thème 2 — Fonctionnement et nomenclature (13 questions)</option>
+          <option value="Munitions et types d'armes">Thème 3 — Munitions et types d'armes (10 questions)</option>
+          <option value="Réglementation et catégories d'armes">Thème 4 — Réglementation et catégories d'armes (8 questions)</option>
+        </select>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="shuffleCheck" checked />
+          <span>Mélanger l'ordre des questions et des propositions (A, B, C, D)</span>
+        </label>
+
+        <button type="button" id="btnStart" class="btn btn-primary">Commencer le questionnaire</button>
+      </div>
+    </section>
+
+    <!-- ÉCRAN QUIZ -->
+    <section id="quiz" class="screen">
+      <div class="card">
+        <div class="quiz-meta">
+          <span id="quizCounter">Question 1 / 42</span>
+          <span id="quizTheme" class="badge">Thème</span>
+        </div>
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+
+        <div id="questionText" class="question-text"></div>
+        <div id="choicesList" class="choices-list"></div>
+        <div id="explanationBox" class="explanation-box"></div>
+
+        <div class="quiz-actions">
+          <button type="button" id="btnQuit" class="btn btn-secondary">Accueil</button>
+          <button type="button" id="btnNext" class="btn btn-primary" disabled>Question suivante</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÉCRAN RÉSULTATS -->
+    <section id="result" class="screen">
+      <div class="card">
+        <h2>Bilan de la session</h2>
+        <p id="resultStudent" class="subtitle"></p>
+
+        <div class="score-hero">
+          <div id="scoreBig" class="score-big">0 / 20</div>
+          <div id="scoreSub" class="score-sub"></div>
+          <div id="syncStatus" class="sync-status pending">Enregistrement du résultat en cours...</div>
+        </div>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <button type="button" id="btnRestart" class="btn btn-primary" style="margin-top:0; flex:1;">Nouvelle session</button>
+          <button type="button" id="btnRetrySync" class="btn btn-secondary" style="display:none;">Réessayer l'envoi</button>
+        </div>
+
+        <div id="reviewContainer" class="review-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><strong>Malik BEN ALI</strong></div>
+    <div>Moniteur en Maniement des Armes (MMA n° 2021/04) &bull; Moniteur en Bâton et Techniques Professionnelles d'Intervention (MBTPI n° 2020/03)</div>
+  </footer>
+
+  <script>
+    const SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyPpQ69FELBZnV-XgMukrPcfXZ_0h8dFaDsEOI-y83LAI8-Ql2l1qroLMhUepXQ_ZCt9g/exec";
+
+    const QUESTIONS = [
+  {
+    "id": 1,
+    "theme": "Sécurité et manipulations",
+    "question": "Quelles sont les trois règles générales de sécurité à appliquer en permanence avec une arme ?",
+    "choices": [
+      "Considérer toute arme comme chargée, garder l'index le long du pontet tant qu'il n'y a pas nécessité de tirer, diriger le canon vers une zone de sécurité.",
+      "Retirer le chargeur avant de tirer, garder le doigt sur la détente pour être réactif, porter des lunettes de protection.",
+      "Ne jamais charger l'arme avant le pas de tir, viser uniquement la cible, ranger l'arme dès le tir terminé.",
+      "Vérifier l'arme une fois par semaine, la nettoyer après chaque séance, la transporter dans une mallette fermée."
+    ],
+    "answer": 0,
+    "explanation": "Les 3 règles générales de sécurité sont permanentes : toute arme est considérée chargée, l'index reste hors de la détente le long du pontet/de la carcasse, et le canon est orienté vers une zone de sécurité."
+  },
+  {
+    "id": 2,
+    "theme": "Sécurité et manipulations",
+    "question": "Qu'est-ce qu'une zone de sécurité ?",
+    "choices": [
+      "Une zone vers laquelle on dirige le canon et qui permet de minimiser les effets d'un projectile en cas de coup de feu accidentel.",
+      "Une pièce fermée à clé dans laquelle on entrepose les munitions de service.",
+      "Un périmètre de 50 mètres autour du stand de tir interdit au public.",
+      "Un endroit réservé uniquement au nettoyage des armes en fin de séance."
+    ],
+    "answer": 0,
+    "explanation": "Une zone de sécurité est une direction ou une surface choisie pour absorber ou stopper un projectile afin de limiter au maximum les risques en cas de départ accidentel."
+  },
+  {
+    "id": 3,
+    "theme": "Sécurité et manipulations",
+    "question": "Lors d'un déplacement, l'arme tenue en position contact, peut-on garder le doigt sur la détente afin d'être plus réactif ?",
+    "choices": [
+      "Non : l'index reste toujours le long du pontet ou de la carcasse tant que la décision de tirer n'est pas prise, afin d'éviter un départ involontaire.",
+      "Oui, à condition que le chargeur soit engagé et que l'arme soit en double action.",
+      "Oui, uniquement si le policier se déplace en ligne droite face à la menace.",
+      "Oui, si le marteau est désarmé au cran de sûreté."
+    ],
+    "answer": 0,
+    "explanation": "Non. En déplacement, un déséquilibre, un sursaut ou un choc peut provoquer une contraction réflexe de la main et un tir accidentel. L'index reste hors de la détente jusqu'à la décision de tirer."
+  },
+  {
+    "id": 4,
+    "theme": "Sécurité et manipulations",
+    "question": "Comment se caractérise la position contact avec un pistolet semi-automatique ?",
+    "choices": [
+      "Arme en main, bras tendus, canon dirigé vers la menace sous l'horizontale, sans contact avec la queue de détente.",
+      "Arme dans l'étui, main posée sur la crosse, étrier de sécurité fermé.",
+      "Arme tenue d'une seule main vers le haut, index engagé sur la queue de détente.",
+      "Arme tenue culasse ouverte, canon pointé vers le plafond."
+    ],
+    "answer": 0,
+    "explanation": "En position contact, l'arme est tenue en main, bras tendus, canon orienté vers la menace sous l'horizontale, et l'index reste strictement hors de la queue de détente."
+  },
+  {
+    "id": 5,
+    "theme": "Sécurité et manipulations",
+    "question": "Lors d'un contrôle d'arme, quelle action faut-il effectuer en tout premier lieu ?",
+    "choices": [
+      "Vérifier l'absence de chargeur (ou retirer le chargeur) en gardant le canon vers la zone de sécurité.",
+      "Appuyer directement sur la queue de détente pour vérifier si un coup part.",
+      "Vérifier si une munition est chambrée en manipulant la culasse.",
+      "Poser l'arme sur la table et demander au binôme de la contrôler."
+    ],
+    "answer": 0,
+    "explanation": "On supprime toujours la source d'alimentation en premier (retrait/vérification d'absence du chargeur) avant d'ouvrir la culasse et de contrôler visuellement et physiquement la chambre."
+  },
+  {
+    "id": 6,
+    "theme": "Sécurité et manipulations",
+    "question": "Pourquoi ne faut-il pas se contenter de retirer le chargeur pour considérer qu'un pistolet semi-automatique est vide ?",
+    "choices": [
+      "Parce qu'une cartouche peut toujours rester chambrée dans le canon.",
+      "Parce que le marteau reste bloqué tant que le chargeur est retiré.",
+      "Parce que le ressort récupérateur se détend automatiquement.",
+      "Parce que le percuteur reste sorti vers l'avant."
+    ],
+    "answer": 0,
+    "explanation": "Retirer le chargeur ne vide jamais la chambre : il faut manœuvrer la culasse et contrôler visuellement (et physiquement si nécessaire) que la chambre est bien vide."
+  },
+  {
+    "id": 7,
+    "theme": "Sécurité et manipulations",
+    "question": "Quelle est la bonne manière de transmettre un pistolet semi-automatique à un collègue ou un moniteur ?",
+    "choices": [
+      "Arme contrôlée vide, sans chargeur, culasse accrochée sur l'arrêtoir, canon dirigé vers une zone sûre.",
+      "Arme chargée, marteau armé, présentée par la crosse.",
+      "Arme culasse fermée sans chargeur engagé.",
+      "Arme tenue par le canon vers soi, culasse accrochée sur l'arrêtoir."
+    ],
+    "answer": 0,
+    "explanation": "Transmettre l'arme sans chargeur et culasse ouverte (accrochée sur l'arrêtoir) permet au destinataire de constater immédiatement que l'arme est en sécurité."
+  },
+  {
+    "id": 8,
+    "theme": "Sécurité et manipulations",
+    "question": "Quels sont les différents types de rechargement enseignés avec un pistolet semi-automatique ?",
+    "choices": [
+      "Le rechargement d'urgence (arme vide, culasse accrochée à l'arrière) et le rechargement tactique ou de précaution (changement de chargeur avant qu'il ne soit vide).",
+      "Le rechargement à sec et le rechargement tactique ou de précaution (changement de chargeur avant qu'il ne soit vide).",
+      "Le rechargement simple action et le rechargement double action.",
+      "Le rechargement en rafale et le rechargement coup par coup."
+    ],
+    "answer": 0,
+    "explanation": "On distingue le rechargement d'urgence (fin de chargeur, culasse ouverte) et le rechargement tactique / de précaution (remplacement d'un chargeur entamé dans un moment d'accalmie ou derrière un abri)."
+  },
+  {
+    "id": 9,
+    "theme": "Sécurité et manipulations",
+    "question": "Lors du chargement d'un pistolet semi-automatique, comment doit-on relâcher la culasse ?",
+    "choices": [
+      "La lâcher franchement vers l'avant sans la raccompagner avec la main.",
+      "La raccompagner doucement jusqu'en butée pour éviter d'endommager l'arme.",
+      "La relâcher à mi-course pour économiser le ressort récupérateur.",
+      "La pousser par l'arrière avec la paume après avoir retiré le chargeur."
+    ],
+    "answer": 0,
+    "explanation": "Il ne faut jamais raccompagner la culasse à la main : laisser le ressort récupérateur ramener la culasse franchement évite les défauts de fermeture ou d'alimentation."
+  },
+  {
+    "id": 10,
+    "theme": "Sécurité et manipulations",
+    "question": "Que faut-il vérifier impérativement avant de commencer le démontage ou le nettoyage de son arme ?",
+    "choices": [
+      "Que l'arme est totalement sécurisée (absence de chargeur et contrôle de la chambre vide).",
+      "Que les deux chargeurs sont garnis au maximum.",
+      "Que l'étrier de sécurité de l'étui est bien verrouillé.",
+      "Que le témoin de chambre vide soit installé."
+    ],
+    "answer": 0,
+    "explanation": "Tout démontage ou entretien commence obligatoirement par la mise en sécurité et le contrôle de vacuité de l'arme, en direction d'une zone de sécurité."
+  },
+  {
+    "id": 11,
+    "theme": "Sécurité et manipulations",
+    "question": "En situation d'intervention, quelle est la différence entre se dissimuler et se protéger derrière un abri ?",
+    "choices": [
+      "Se dissimuler cache à la vue ; se protéger arrête également les projectiles grâce à la résistance balistique de l'abri.",
+      "Il n'y a aucune différence : tout obstacle visuel arrête une balle de 9 mm.",
+      "Se protéger signifie être masqué visuellement ; se dissimuler signifie s'abriter derrière un abri pouvant résister à un tir.",
+      "Se dissimuler ne concerne que les interventions de nuit."
+    ],
+    "answer": 0,
+    "explanation": "Un simple obstacle (haie, cloison fine, portière légère) peut dissimuler à la vue sans offrir de protection balistique réelle contre une munition d'arme de poing."
+  },
+  {
+    "id": 12,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "Quels sont les différents types de visée et leurs modalités de mise en œuvre ?",
+    "choices": [
+      "Visée sommaire (œil / cible), visée partielle (œil / guidon / cible) et visée intégrale (œil / cran de mire / guidon / cible), choisies selon la distance, l'urgence et la précision requise.",
+      "Visée haute, visée basse et visée latérale uniquement.",
+      "Visée à un œil obligatoire à courte distance et visée deux yeux ouverts à longue distance."
+    ],
+    "answer": 0,
+    "explanation": "Selon la distance, l'urgence et la taille de la cible, le tireur adapte sa prise de visée : sommaire (œil/cible), partielle (œil/guidon/cible) ou intégrale (alignement hausse/guidon/cible)."
+  },
+  {
+    "id": 13,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "Comment se nomment et où se situent les appareils de visée sur un pistolet semi-automatique ?",
+    "choices": [
+      "Le guidon à l'avant (sur le dessus de la culasse) et le cran de mire à l'arrière.",
+      "La mire à l'avant et le talon à l'arrière.",
+      "Le guidon à l'avant et le bouton de chargeur à l'arrière.",
+      "La bouche du canon à l'avant et le chien à l'arrière."
+    ],
+    "answer": 0,
+    "explanation": "Les organes de visée mécaniques sont situés sur la partie supérieure de la culasse : le guidon à l'avant et la hausse (cran de mire) à l'arrière."
+  },
+  {
+    "id": 14,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "Quel est le nom du ressort qui permet la rotation du marteau vers l'avant ?",
+    "choices": [
+      "Le ressort de marteau / ressort de chien.",
+      "Le ressort récupérateur.",
+      "Le ressort élévateur de chargeur.",
+      "Le ressort de rappel de détente."
+    ],
+    "answer": 0,
+    "explanation": "C'est le ressort de marteau ou de chien qui entraîne la rotation rapide du marteau vers l'avant lors du départ du coup."
+  },
+  {
+    "id": 15,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "Qu'est-ce qu'une sûreté sur une arme à feu ?",
+    "choices": [
+      "Un dispositif mécanique (manuel ou automatique) destiné à empêcher un départ de coup involontaire ou intempestif.",
+      "La boîte de transport fournie avec l'arme.",
+      "Le verrouillage du ceinturon sur la tenue.",
+      "Un accessoire servant à attacher l'arme au ceinturon."
+    ],
+    "answer": 0,
+    "explanation": "Une sûreté est un mécanisme interne ou externe (sûreté de percuteur, sûreté manuelle, etc.) conçu pour bloquer le mécanisme et prévenir un tir accidentel."
+  },
+  {
+    "id": 16,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "Sur une arme à feu, quelle est la définition du marteau ?",
+    "choices": [
+      "Une pièce articulée interne ou externe qui vient frapper le percuteur pour déclencher la mise à feu.",
+      "La pièce qui retient la culasse en position ouverte en fin de chargeur.",
+      "La partie inférieure de la poignée où s'insère le chargeur.",
+      "Le dispositif qui protège la queue de détente contre les chocs."
+    ],
+    "answer": 0,
+    "explanation": "Le marteau est la pièce pivotante qui, libérée par la détente et poussée par son ressort moteur, vient frapper le percuteur (le terme chien est aussi employé selon les modèles)."
+  },
+  {
+    "id": 17,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "Sur une arme à feu, quelle est la définition du chien ?",
+    "choices": [
+      "Une pièce articulée externe permettant d'armer le mécanisme ou de percuter (frappant le percuteur ou directement l'amorce selon l'arme).",
+      "Un synonyme de pontet de détente.",
+      "La fenêtre située sur le côté de la culasse par laquelle sort l'étui.",
+      "Le ressort placé sous le canon pour ramener la culasse."
+    ],
+    "answer": 0,
+    "explanation": "Le chien est une pièce pivotante accessible de l'extérieur qui s'arme manuellement ou par le mécanisme pour assurer la percussion (souvent employé comme synonyme de marteau dans l'usage courant)."
+  },
+  {
+    "id": 18,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "Quelle est la différence entre la simple action et la double action ?",
+    "choices": [
+      "En simple action, la détente libère uniquement un marteau déjà armé ; en double action, la pression sur la détente arme le marteau puis le libère.",
+      "En simple action, l'arme tire une seule balle ; en double action, elle tire deux balles à la fois.",
+      "La simple action sert au tir à une main et la double action au tir à deux mains.",
+      "Il n'existe aucune différence sur la course et le poids de détente."
+    ],
+    "answer": 0,
+    "explanation": "En simple action (SA), le marteau est déjà armé : la course de détente est courte et légère. En double action (DA), la pression sur la détente assure deux actions : l'armement puis le décrochage du marteau (course plus longue et plus ferme)."
+  },
+  {
+    "id": 19,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "Un revolver est équipé d'une culasse. Vrai ou Faux ?",
+    "choices": [
+      "Faux : un revolver possède un barillet et non une culasse mobile.",
+      "Vrai : tous les revolvers ont une culasse coulissante.",
+      "Vrai uniquement pour les revolvers de calibre .38 Spécial.",
+      "Vrai uniquement lorsqu'ils fonctionnent en double action."
+    ],
+    "answer": 0,
+    "explanation": "Faux. Le revolver fonctionne avec un barillet rotatif contenant les chambres, contrairement au pistolet semi-automatique qui possède une culasse mobile."
+  },
+  {
+    "id": 20,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "En nomenclature externe d'un pistolet semi-automatique, quelles pièces composent la partie supérieure et avant ?",
+    "choices": [
+      "La culasse, le guidon à l'avant, le cran de mire à l'arrière et la bouche du canon.",
+      "Le talon de chargeur, les plaquettes de crosse et le pontet.",
+      "Uniquement le barillet et le levier de sûreté.",
+      "Le bouton de chargeur et le puits de chargeur."
+    ],
+    "answer": 0,
+    "explanation": "La partie supérieure mobile est la culasse, qui porte le guidon à l'avant et le cran de mire à l'arrière, avec la bouche du canon à l'extrémité avant."
+  },
+  {
+    "id": 21,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "En nomenclature externe d'un pistolet semi-automatique, quel est le rôle du pontet ?",
+    "choices": [
+      "Protéger la queue de détente contre un accrochage ou un choc involontaire.",
+      "Bloquer le chargeur dans la poignée.",
+      "Permettre d'armer manuellement la culasse.",
+      "Aligner la hausse et le guidon."
+    ],
+    "answer": 0,
+    "explanation": "Le pontet est l'arceau qui entoure et protège la queue de détente (et le long duquel on garde l'index tendu hors phase de tir)."
+  },
+  {
+    "id": 22,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "En nomenclature externe, quelle commande permet de renvoyer le marteau sans tirer et quelle commande retient la culasse en arrière ?",
+    "choices": [
+      "Le levier de désarmement renvoie le marteau au cran de sûreté ; l'arrêtoir de culasse retient la culasse ouverte.",
+      "Le bouton de chargeur renvoie le marteau ; la queue de détente retient la culasse.",
+      "La hausse renvoie le marteau ; le guidon retient la culasse.",
+      "Le ressort récupérateur renvoie le marteau ; la carcasse retient la culasse."
+    ],
+    "answer": 0,
+    "explanation": "Sur un pistolet semi-automatique à marteau externe, le levier de désarmement rabat le marteau en sécurité, et l'arrêtoir de culasse bloque la culasse ouverte (notamment en fin de chargeur ou lors d'un contrôle)."
+  },
+  {
+    "id": 23,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "Quel est le rôle principal du ressort récupérateur sur un pistolet semi-automatique ?",
+    "choices": [
+      "Ramener la culasse vers l'avant après le tir pour chambrer la cartouche suivante.",
+      "Faire remonter les cartouches à l'intérieur du chargeur.",
+      "Éjecter le chargeur lorsque l'on appuie sur le bouton de déverrouillage.",
+      "Renvoyer le marteau en position désarmée."
+    ],
+    "answer": 0,
+    "explanation": "Après le recul de la culasse provoqué par le départ du coup, le ressort récupérateur la ramène vers l'avant, ce qui introduit la cartouche suivante dans la chambre."
+  },
+  {
+    "id": 24,
+    "theme": "Fonctionnement et nomenclature",
+    "question": "Que se passe-t-il normalement sur un pistolet semi-automatique lorsque la dernière cartouche du chargeur vient d'être tirée ?",
+    "choices": [
+      "La culasse reste bloquée en position arrière grâce à l'arrêtoir de culasse.",
+      "Le chargeur tombe automatiquement au sol.",
+      "Le marteau se désarme tout seul.",
+      "Le canon se déverrouille de la carcasse."
+    ],
+    "answer": 0,
+    "explanation": "La planchette élévatrice du chargeur vide soulève l'arrêtoir de culasse, ce qui bloque la culasse en arrière et signale immédiatement la fin de chargeur au tireur."
+  },
+  {
+    "id": 25,
+    "theme": "Munitions et types d'armes",
+    "question": "Quelle est la composition d'une cartouche ?",
+    "choices": [
+      "Un étui ou douille, une amorce, une charge de poudre et un projectile (balle / ogive).",
+      "Une balle, un chargeur, un ressort et un percuteur.",
+      "Un étui, une amorce et un extracteur.",
+      "Une ogive, un canon et une poudre d'allumage uniquement."
+    ],
+    "answer": 0,
+    "explanation": "Une cartouche complète se compose de 4 éléments : l'étui (douille), l'amorce, la charge propulsive (poudre) et le projectile (balle / ogive)."
+  },
+  {
+    "id": 26,
+    "theme": "Munitions et types d'armes",
+    "question": "Quelle est l'utilité d'une amorce sur une cartouche ?",
+    "choices": [
+      "Produire une flamme sous le choc du percuteur afin d'enflammer la charge de poudre propulsive.",
+      "Empêcher la cartouche de glisser hors du chargeur.",
+      "Guider le projectile dans les rayures du canon.",
+      "Permettre à l'extracteur d'agripper l'étui après le tir."
+    ],
+    "answer": 0,
+    "explanation": "Lorsque le percuteur frappe l'amorce, la composition fulminante s'enflamme et met le feu à la poudre contenue dans l'étui."
+  },
+  {
+    "id": 27,
+    "theme": "Munitions et types d'armes",
+    "question": "Quelle est l'utilité de la gorge ou du bourrelet sur un étui ?",
+    "choices": [
+      "Permettre la prise par l'extracteur pour extraire l'étui de la chambre après le tir.",
+      "Augmenter la vitesse de la balle à la sortie du canon.",
+      "Contenir la charge de poudre supplémentaire.",
+      "Identifier la couleur du projectile."
+    ],
+    "answer": 0,
+    "explanation": "La gorge (sur les munitions de pistolet comme le 9x19 mm) ou le bourrelet (comme sur le .38 Spécial) permet à l'extracteur d'agripper et d'extraire l'étui."
+  },
+  {
+    "id": 28,
+    "theme": "Munitions et types d'armes",
+    "question": "La munition .38 Spécial ou 9x19 mm utilisée par la Police Municipale est une munition à percussion :",
+    "choices": [
+      "Centrale.",
+      "Annulaire.",
+      "Électrique.",
+      "Mixte."
+    ],
+    "answer": 0,
+    "explanation": "Les munitions .38 Spécial et 9x19 mm sont à percussion centrale : l'amorce est logée au centre du culot de l'étui (contrairement au .22 LR qui est à percussion annulaire)."
+  },
+  {
+    "id": 29,
+    "theme": "Munitions et types d'armes",
+    "question": "Quelles sont les différentes sortes de magasins (chargeurs) ?",
+    "choices": [
+      "Droit, circulaire (tambour / camembert) et tubulaire.",
+      "Simple action, double action, automatique et à répétition.",
+      "Polymère, acier, aluminium et laiton.",
+      "Court, moyen, long et extra-long."
+    ],
+    "answer": 0,
+    "explanation": "Les principaux types de magasins/chargeurs se distinguent par leur forme et leur mode d'alimentation : droit, circulaire (tambour) et tubulaire."
+  },
+  {
+    "id": 30,
+    "theme": "Munitions et types d'armes",
+    "question": "Qu'est-ce qu'une arme à répétition ?",
+    "choices": [
+      "Une arme dont le rechargement de la chambre s'effectue à chaque coup par une action manuelle du tireur (verrou, pompe, levier...).",
+      "Une arme qui tire en rafale tant que l'on maintient la détente pressée.",
+      "Une arme qui se recharge toute seule après chaque coup grâce aux gaz.",
+      "Une arme qui ne peut contenir qu'une seule cartouche sans magasin."
+    ],
+    "answer": 0,
+    "explanation": "Sur une arme à répétition manuelle, après chaque tir, c'est le tireur qui actionne un mécanisme pour éjecter l'étui et introduire la cartouche suivante."
+  },
+  {
+    "id": 31,
+    "theme": "Munitions et types d'armes",
+    "question": "Qu'est-ce qu'une arme semi-automatique ?",
+    "choices": [
+      "Une arme qui se recharge automatiquement après chaque tir mais qui ne peut tirer qu'un seul coup par pression sur la queue de détente.",
+      "Une arme qui tire en rafale continue tant que le doigt reste sur la détente.",
+      "Une arme dont il faut manœuvrer la culasse à la main après chaque tir.",
+      "Une arme qui fonctionne uniquement sans chargeur."
+    ],
+    "answer": 0,
+    "explanation": "Une arme semi-automatique assure seule l'éjection et le chambrage de la cartouche suivante, mais exige un relâchement puis une nouvelle pression sur la détente pour chaque coup."
+  },
+  {
+    "id": 32,
+    "theme": "Munitions et types d'armes",
+    "question": "Qu'est-ce qu'une arme automatique ?",
+    "choices": [
+      "Une arme qui se recharge automatiquement et tire en continu (en rafale) tant que la pression sur la queue de détente est maintenue.",
+      "Une arme qui tire un seul coup par pression sur la détente.",
+      "Une arme qui se met en sécurité automatiquement lorsqu'on la pose.",
+      "Une arme uniquement dotée d'un chargeur amovible."
+    ],
+    "answer": 0,
+    "explanation": "Contrairement à l'arme semi-automatique (coup par coup), l'arme automatique permet le tir par rafales tant que la détente est maintenue appuyée et qu'il reste des munitions."
+  },
+  {
+    "id": 33,
+    "theme": "Munitions et types d'armes",
+    "question": "Quelle est la définition d'une arme de poing ?",
+    "choices": [
+      "Une arme conçue pour être tenue et utilisée à la main, sans appui à l'épaule.",
+      "Une arme munie obligatoirement d'une crosse d'épaule et d'un canon long.",
+      "Toute arme blanche pouvant être tenue dans le poing.",
+      "Une arme qui fonctionne exclusivement en calibre 9 mm."
+    ],
+    "answer": 0,
+    "explanation": "Une arme de poing (pistolet ou revolver) est conçue pour être manœuvrée et tirée à une ou deux mains, sans être épaulée."
+  },
+  {
+    "id": 34,
+    "theme": "Munitions et types d'armes",
+    "question": "Quelle est la définition d'une arme d'épaule ?",
+    "choices": [
+      "Une arme conçue pour être épaulée lors du tir (généralement munie d'une crosse d'épaule et d'un canon plus long).",
+      "Une arme de poing portée dans un étui d'épaule sous la veste.",
+      "Une arme qui ne peut être tirée qu'en position allongée.",
+      "Une arme de catégorie D uniquement."
+    ],
+    "answer": 0,
+    "explanation": "Une arme d'épaule (fusil, carabine) est conçue pour prendre appui sur l'épaule du tireur afin de stabiliser la visée et absorber le recul."
+  },
+  {
+    "id": 35,
+    "theme": "Réglementation et catégories d'armes",
+    "question": "Combien existe-t-il de catégories d'armes en France et quelles sont-elles ?",
+    "choices": [
+      "4 catégories : A, B, C et D.",
+      "3 catégories : 1re, 2e et 3e.",
+      "2 catégories : armes de poing et armes d'épaule.",
+      "5 catégories : A, B, C, D et E."
+    ],
+    "answer": 0,
+    "explanation": "Le Code de la sécurité intérieure classe les armes en 4 catégories : A (interdites sauf exceptions), B (soumises à autorisation), C (soumises à déclaration) et D (acquisition/détention libres ou encadrées)."
+  },
+  {
+    "id": 36,
+    "theme": "Réglementation et catégories d'armes",
+    "question": "Après avoir effectué une formation préalable à l'armement, un policier municipal peut être doté d'une arme de catégorie A. Vrai ou Faux ?",
+    "choices": [
+      "Faux : les policiers municipaux ne peuvent pas être dotés d'armes de catégorie A.",
+      "Vrai, dès validation de la FPA pistolet semi-automatique.",
+      "Vrai, sur simple décision orale du maire.",
+      "Vrai uniquement pour les brigades de nuit."
+    ],
+    "answer": 0,
+    "explanation": "Faux. L'armement autorisé pour les agents de police municipale est strictement limité par les textes en vigueur (catégories B, C ou D selon les armes définies par le Code de la sécurité intérieure)."
+  },
+  {
+    "id": 37,
+    "theme": "Réglementation et catégories d'armes",
+    "question": "En quelle catégorie est classé un fusil de chasse (arme d'épaule de chasse classique) ?",
+    "choices": [
+      "Catégorie C.",
+      "Catégorie A.",
+      "Catégorie B.",
+      "Hors catégorie."
+    ],
+    "answer": 0,
+    "explanation": "Un fusil de chasse classique relève en principe de la catégorie C (armes soumises à déclaration, selon leurs caractéristiques techniques)."
+  },
+  {
+    "id": 38,
+    "theme": "Réglementation et catégories d'armes",
+    "question": "Quelle est la classification des munitions de calibre .38 Spécial et 9x19 mm ?",
+    "choices": [
+      "Catégorie B.",
+      "Catégorie A.",
+      "Catégorie C.",
+      "Catégorie D."
+    ],
+    "answer": 0,
+    "explanation": "Les munitions de calibre .38 Spécial et 9x19 mm (9 mm Parabellum) utilisées pour les armes de poing relèvent de la catégorie B."
+  },
+  {
+    "id": 39,
+    "theme": "Réglementation et catégories d'armes",
+    "question": "Sur le plan juridique, quelle est la définition du port d'une arme ?",
+    "choices": [
+      "Le fait d'avoir une arme sur soi, utilisable immédiatement.",
+      "Le fait de déplacer une arme démontée dans le coffre d'un véhicule.",
+      "Le fait de conserver une arme dans un coffre-fort à son domicile.",
+      "Le fait d'acheter une arme chez un armurier."
+    ],
+    "answer": 0,
+    "explanation": "En droit des armes, le port signifie avoir l'arme sur soi de manière à pouvoir s'en servir immédiatement (ex. à la ceinture dans un étui)."
+  },
+  {
+    "id": 40,
+    "theme": "Réglementation et catégories d'armes",
+    "question": "Sur le plan juridique, quelle est la définition du transport d'une arme ?",
+    "choices": [
+      "Le fait de déplacer une arme d'un lieu à un autre sans qu'elle soit immédiatement utilisable (sécurisée / démontée ou verrouillée selon les règles).",
+      "Le fait de porter l'arme à la ceinture lors d'une patrouille.",
+      "Le fait de prêter son arme à un collègue sur un pas de tir.",
+      "Le fait de ranger l'arme dans l'armurerie du poste."
+    ],
+    "answer": 0,
+    "explanation": "Le transport correspond au déplacement de l'arme en dehors du domicile/service dans des conditions la rendant non immédiatement utilisable (déchargée, sécurisée)."
+  },
+  {
+    "id": 41,
+    "theme": "Réglementation et catégories d'armes",
+    "question": "Pour un policier municipal, le port d'une arme en service nécessite :",
+    "choices": [
+      "Une autorisation préfectorale individuelle délivrée sur demande du maire, ainsi que le suivi des formations réglementaires (FPA puis entraînements).",
+      "Uniquement la détention d'une licence de tir sportif en cours de validité.",
+      "Uniquement une note de service du chef d'équipe.",
+      "Aucune autorisation particulière dès la titularisation."
+    ],
+    "answer": 0,
+    "explanation": "Le port d'arme en Police Municipale est strictement encadré : demande du maire, autorisation préfectorale nominative et respect des obligations de formation (FPA et formations d'entraînement)."
+  },
+  {
+    "id": 42,
+    "theme": "Réglementation et catégories d'armes",
+    "question": "À quelle occasion un policier municipal peut-il faire usage de son arme à feu en service ?",
+    "choices": [
+      "Uniquement dans le cadre strict de la légitime défense.",
+      "Dès qu'un individu refuse d'obtempérer à une injonction verbale.",
+      "Pour effectuer un tir de sommation en l'air lors d'une fuite à pied.",
+      "Dès qu'un véhicule commet un excès de vitesse."
+    ],
+    "answer": 0,
+    "explanation": "L'usage de l'arme à feu par un policier municipal s'inscrit dans le cadre légal strict de la légitime défense (Code pénal)."
+  }
+];
+
+    const LETTERS = ["A", "B", "C", "D"];
+
+    let selectedMode = "training";
+    let studentInfo = { nom: "", prenom: "", code: "", sessionName: "" };
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+    let lastPayload = null;
+
+    const inputNom = document.getElementById("inputNom");
+    const inputPrenom = document.getElementById("inputPrenom");
+    const inputCode = document.getElementById("inputCode");
+    const identityError = document.getElementById("identityError");
+    const themeSelect = document.getElementById("themeSelect");
+    const shuffleCheck = document.getElementById("shuffleCheck");
+    const btnStart = document.getElementById("btnStart");
+    const btnQuit = document.getElementById("btnQuit");
+    const btnNext = document.getElementById("btnNext");
+    const btnRestart = document.getElementById("btnRestart");
+    const btnRetrySync = document.getElementById("btnRetrySync");
+
+    document.querySelectorAll(".mode-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".mode-card").forEach((c) => c.classList.remove("selected"));
+        card.classList.add("selected");
+        selectedMode = card.dataset.mode;
+      });
+    });
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showIdentityError(msg) {
+      identityError.textContent = msg;
+      identityError.style.display = "block";
+    }
+
+    function hideIdentityError() {
+      identityError.textContent = "";
+      identityError.style.display = "none";
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildQuestions(list, shuffle) {
+      const ordered = shuffle ? shuffleArray(list) : list.slice();
+      return ordered.map((q) => {
+        const indexed = q.choices.map((text, idx) => ({ text, isCorrect: idx === q.answer }));
+        const finalChoices = shuffle ? shuffleArray(indexed) : indexed;
+        return {
+          ...q,
+          displayChoices: finalChoices,
+          correctIndex: finalChoices.findIndex((c) => c.isCorrect)
+        };
+      });
+    }
+
+    async function verifyAccessCode(code) {
+      if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL === "COLLER_ICI_URL_APPS_SCRIPT") {
+        return { valid: false, message: "Questionnaire non relié au tableau de suivi (URL Apps Script manquante)." };
+      }
+      const url = `${SHEET_WEBHOOK_URL}?action=check&code=${encodeURIComponent(code)}`;
+      const response = await fetch(url, { method: "GET" });
+      if (!response.ok) {
+        throw new Error("Erreur réseau");
+      }
+      return await response.json();
+    }
+
+    async function sendResultToSheet(payload) {
+      const statusEl = document.getElementById("syncStatus");
+      statusEl.className = "sync-status pending";
+      statusEl.textContent = "Enregistrement du résultat en cours...";
+      btnRetrySync.style.display = "none";
+
+      try {
+        const response = await fetch(SHEET_WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+        statusEl.className = "sync-status ok";
+        statusEl.textContent = "Résultat enregistré dans le tableau de suivi.";
+      } catch (err) {
+        try {
+          await fetch(SHEET_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          statusEl.className = "sync-status ok";
+          statusEl.textContent = "Résultat transmis au tableau de suivi.";
+        } catch (err2) {
+          statusEl.className = "sync-status err";
+          statusEl.textContent = "Impossible d'envoyer le résultat (vérifiez votre connexion).";
+          btnRetrySync.style.display = "inline-flex";
+        }
+      }
+    }
+
+    btnStart.addEventListener("click", async () => {
+      hideIdentityError();
+      const nom = inputNom.value.trim().toUpperCase();
+      const prenom = inputPrenom.value.trim();
+      const code = inputCode.value.trim();
+
+      if (!nom || !prenom || !code) {
+        showIdentityError("Veuillez renseigner votre nom, votre prénom et le code d'accès.");
+        return;
+      }
+
+      btnStart.disabled = true;
+      btnStart.textContent = "Vérification du code...";
+
+      try {
+        const check = await verifyAccessCode(code);
+        if (!check || check.valid === false) {
+          showIdentityError((check && check.message) ? check.message : "Code d'accès invalide ou session verrouillée.");
+          return;
+        }
+        studentInfo = {
+          nom,
+          prenom,
+          code,
+          sessionName: check.session || ""
+        };
+      } catch (e) {
+        showIdentityError("Impossible de vérifier le code d'accès. Vérifiez votre connexion Internet.");
+        return;
+      } finally {
+        btnStart.disabled = false;
+        btnStart.textContent = "Commencer le questionnaire";
+      }
+
+      const theme = themeSelect.value;
+      const filtered = theme === "all" ? QUESTIONS : QUESTIONS.filter((q) => q.theme === theme);
+      activeQuestions = buildQuestions(filtered, shuffleCheck.checked);
+      currentIndex = 0;
+      userAnswers = new Array(activeQuestions.length).fill(null);
+
+      renderQuestion();
+      showScreen("quiz");
+    });
+
+    function renderQuestion() {
+      const q = activeQuestions[currentIndex];
+      const total = activeQuestions.length;
+
+      document.getElementById("quizCounter").textContent = `Question ${currentIndex + 1} / ${total}`;
+      document.getElementById("quizTheme").textContent = q.theme;
+      document.getElementById("progressFill").style.width = `${((currentIndex) / total) * 100}%`;
+      document.getElementById("questionText").textContent = q.question;
+
+      const choicesList = document.getElementById("choicesList");
+      choicesList.innerHTML = "";
+
+      const expBox = document.getElementById("explanationBox");
+      expBox.className = "explanation-box";
+      expBox.textContent = "";
+
+      btnNext.disabled = true;
+      btnNext.textContent = (currentIndex === total - 1) ? "Terminer et voir le bilan" : "Question suivante";
+
+      q.displayChoices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.innerHTML = `<span class="choice-letter">${LETTERS[idx] || idx + 1}</span><span>${choice.text}</span>`;
+        btn.addEventListener("click", () => handleChoice(idx));
+        choicesList.appendChild(btn);
+      });
+    }
+
+    function handleChoice(chosenIdx) {
+      const q = activeQuestions[currentIndex];
+      const buttons = document.querySelectorAll("#choicesList .choice-btn");
+
+      if (selectedMode === "training") {
+        if (userAnswers[currentIndex] !== null) return;
+        userAnswers[currentIndex] = chosenIdx;
+
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === q.correctIndex) {
+            btn.classList.add("correct");
+          } else if (idx === chosenIdx) {
+            btn.classList.add("wrong");
+          }
+        });
+
+        const expBox = document.getElementById("explanationBox");
+        const prefix = (chosenIdx === q.correctIndex) ? "Bonne réponse. " : "Mauvaise réponse. ";
+        expBox.textContent = prefix + q.explanation;
+        expBox.classList.add("visible");
+      } else {
+        userAnswers[currentIndex] = chosenIdx;
+        buttons.forEach((btn, idx) => {
+          btn.classList.toggle("selected", idx === chosenIdx);
+        });
+      }
+
+      btnNext.disabled = false;
+    }
+
+    btnNext.addEventListener("click", () => {
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    });
+
+    btnQuit.addEventListener("click", () => {
+      if (confirm("Quitter le questionnaire en cours ?")) {
+        showScreen("home");
+      }
+    });
+
+    btnRestart.addEventListener("click", () => {
+      showScreen("home");
+    });
+
+    btnRetrySync.addEventListener("click", () => {
+      if (lastPayload) sendResultToSheet(lastPayload);
+    });
+
+    function finishQuiz() {
+      const total = activeQuestions.length;
+      let correctCount = 0;
+
+      const reviewContainer = document.getElementById("reviewContainer");
+      reviewContainer.innerHTML = "";
+
+      activeQuestions.forEach((q, idx) => {
+        const chosen = userAnswers[idx];
+        const isOk = chosen === q.correctIndex;
+        if (isOk) correctCount++;
+
+        const item = document.createElement("div");
+        item.className = "review-item" + (isOk ? " ok" : "");
+
+        const chosenText = (chosen !== null && q.displayChoices[chosen]) ? q.displayChoices[chosen].text : "Aucune réponse";
+        const correctText = q.displayChoices[q.correctIndex].text;
+
+        item.innerHTML = `
+          <div class="q">Q${idx + 1}. ${q.question}</div>
+          <div class="ans"><strong>Votre réponse :</strong> ${chosenText} ${isOk ? "✅" : "❌"}</div>
+          ${!isOk ? `<div class="ans"><strong>Bonne réponse :</strong> ${correctText}</div>` : ""}
+          <div class="exp">${q.explanation}</div>
+        `;
+        reviewContainer.appendChild(item);
+      });
+
+      const note20 = Number(((correctCount / total) * 20).toFixed(1));
+      const pct = Math.round((correctCount / total) * 100);
+      const modeLabel = selectedMode === "exam" ? "Examen blanc" : "Entraînement";
+      const serieLabel = themeSelect.options[themeSelect.selectedIndex].text;
+
+      document.getElementById("resultStudent").textContent = `${studentInfo.prenom} ${studentInfo.nom} — ${modeLabel} (${serieLabel})`;
+      document.getElementById("scoreBig").textContent = `${note20} / 20`;
+      document.getElementById("scoreSub").textContent = `${correctCount} bonne(s) réponse(s) sur ${total} (${pct} %)`;
+
+      lastPayload = {
+        action: "submit",
+        nom: studentInfo.nom,
+        prenom: studentInfo.prenom,
+        code: studentInfo.code,
+        mode: modeLabel,
+        serie: serieLabel,
+        score: correctCount,
+        bonnesReponses: correctCount,
+        total: total,
+        totalQuestions: total,
+        note: note20,
+        noteSur20: note20,
+        pourcentage: pct
+      };
+
+      showScreen("result");
+      sendResultToSheet(lastPayload);
+    }
+  </script>
+</body>
+</html>
